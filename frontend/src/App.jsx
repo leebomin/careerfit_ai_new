@@ -3,8 +3,7 @@ import { useState } from "react";
 import InputForm from "./components/InputForm";
 import ResultCard from "./components/ResultCard";
 import SourceCard from "./components/SourceCard";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+import { api } from "./api";
 // ⚠️ API Key는 절대 여기에 넣지 않습니다
 
 function App() {
@@ -18,26 +17,14 @@ function App() {
     setResult(null);
 
     try {
-      const response = await fetch(`${API_BASE}/analyze`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          major: formData.major,
-          skills: formData.skills,
-          job_type: formData.jobType,
-        }),
+      const data = await api.analyzeCareer({
+        major: formData.major,
+        skills: formData.skills,
+        job_type: formData.jobType,
       });
-
-      if (!response.ok) throw new Error(`서버 오류: ${response.status}`);
-      const data = await response.json();
       setResult(data);
-
     } catch (err) {
-      if (err.message.includes("Failed to fetch")) {
-        setError("FastAPI 서버에 연결할 수 없습니다. 서버가 실행 중인지 확인하세요.");
-      } else {
-        setError(err.message);
-      }
+      setError(err.message);
     } finally {
       setIsLoading(false);
     }

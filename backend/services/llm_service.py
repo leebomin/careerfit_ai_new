@@ -1,9 +1,21 @@
 # backend/services/llm_service.py
 # RAG 연결 + LLM_MODEL 기반 provider 분기 + Ollama 통합 버전
 
+import logging
 import os
 import requests
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
+
+
+class LLMServiceError(Exception):
+    """LLM 호출 실패. status_code와 사용자에게 보여줄 안전한 message를 담는다."""
+
+    def __init__(self, status_code: int, message: str):
+        super().__init__(message)
+        self.status_code = status_code
+        self.message = message
 
 
 # =========================
@@ -412,48 +424,39 @@ def get_llm_response(query: str, context_docs: list) -> dict:
 
     except Exception as e:
         error_msg = str(e)
+        # 원본 오류는 서버 로그에만 남긴다 (사용자 화면에 내부 정보 노출 방지)
+        logger.exception("LLM 호출 실패 (model=%s, provider=%s)", LLM_MODEL, PROVIDER)
 
         # API 한도 초과 계열 오류 처리
         if "429" in error_msg or "RESOURCE_EXHAUSTED" in error_msg:
-            return {
-                "answer": (
-                    "[API 한도 초과] 현재 선택된 LLM API 한도에 도달했습니다. "
-                    ".env에서 MOCK_MODE=true로 전환하거나 "
-                    "LLM_MODEL을 다른 모델로 바꿔보세요."
-                ),
-                "sources": sources,
-            }
+            raise LLMServiceError(
+                503,
+                "[API 한도 초과] 현재 선택된 LLM API 한도에 도달했습니다. "
+                ".env에서 MOCK_MODE=true로 전환하거나 "
+                "LLM_MODEL을 다른 모델로 바꿔보세요.",
+            ) from e
 
         # Ollama 서버 미실행 가능성
         if PROVIDER == "ollama" and (
             "Ollama 서버에 연결할 수 없습니다" in error_msg
             or "Connection" in error_msg
-            or "Connection refused" in error_msg
             or "Max retries exceeded" in error_msg
         ):
-            return {
-                "answer": (
-                    "[Ollama 연결 오류] Ollama 로컬 서버에 연결할 수 없습니다. "
-                    "터미널에서 `ollama serve` 또는 `ollama run llama3.2:3b`를 실행했는지 확인하세요."
-                ),
-                "sources": sources,
-            }
+            raise LLMServiceError(
+                503,
+                "[Ollama 연결 오류] Ollama 로컬 서버에 연결할 수 없습니다. "
+                "터미널에서 `ollama serve` 또는 `ollama run llama3.2:3b`를 실행했는지 확인하세요.",
+            ) from e
 
         # Ollama timeout 가능성
         if PROVIDER == "ollama" and "응답 시간이 초과" in error_msg:
-            return {
-                "answer": (
-                    "[Ollama 시간 초과] 로컬 모델 응답이 너무 오래 걸립니다. "
-                    "더 작은 모델을 사용하거나 잠시 후 다시 시도하세요."
-                ),
-                "sources": sources,
-            }
+            raise LLMServiceError(
+                504,
+                "[Ollama 시간 초과] 로컬 모델 응답이 너무 오래 걸립니다. "
+                "더 작은 모델을 사용하거나 잠시 후 다시 시도하세요.",
+            ) from e
 
         # 그 외 일반 오류
-        return {
-            "answer": (
-                f"[오류] 현재 모델: {LLM_MODEL}, provider: {PROVIDER}. "
-                f"오류 내용: {error_msg}"
-            ),
-            "sources": sources,
-        }
+        raise LLMServiceError(
+            502, "[오류] AI 응답 생성에 실패했습니다. 잠시 후 다시 시도하세요."
+        ) from e

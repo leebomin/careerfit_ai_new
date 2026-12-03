@@ -2,10 +2,12 @@
 # 실행: backend 폴더에서 `python -m pytest`
 # LLM·ChromaDB는 가짜 함수로 바꿔서, API 키 없이도 응답 구조만 검증한다.
 
+import pytest
 from fastapi.testclient import TestClient
 
 import main
 from routers import analyze
+from services import llm_service
 from services.llm_service import build_sources
 
 client = TestClient(main.app)
@@ -46,6 +48,25 @@ def test_analyze_schema(monkeypatch):
     body = res.json()
     assert set(body) == {"answer", "sources"}  # /analyze 응답 스키마 고정
     assert body["sources"][0]["company"] == "카카오"
+
+
+@pytest.mark.parametrize("raw_error, status", [
+    ("429 RESOURCE_EXHAUSTED quota", 503),
+    ("secret-internal-detail https://internal.example", 502),
+])
+def test_analyze_llm_failure(monkeypatch, raw_error, status):
+    monkeypatch.setattr(analyze, "search_documents", lambda query, n_results=3: FAKE_DOCS)
+    monkeypatch.setattr(llm_service, "MOCK_MODE", False)
+
+    def boom(prompt):
+        raise RuntimeError(raw_error)
+
+    monkeypatch.setattr(llm_service, "call_llm", boom)
+
+    res = client.post("/analyze", json={"major": "통계학", "skills": ["Python"], "job_type": "데이터 분석가"})
+
+    assert res.status_code == status
+    assert raw_error not in res.json()["detail"]  # 원본 오류는 화면에 노출되지 않는다
 
 
 def test_analyze_missing_field():

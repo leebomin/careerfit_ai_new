@@ -14,15 +14,27 @@ async function request(endpoint, options = {}) {
     };
 
     const config = {
+        // LLM 응답이 멈춰도 로딩이 끝나도록 90초 제한
+        signal: AbortSignal.timeout(90000),
         ...options,
         headers,
     };
 
-    const response = await fetch(url, config);
-    
+    let response;
+    try {
+        response = await fetch(url, config);
+    } catch (err) {
+        if (err.name === "TimeoutError") {
+            throw new Error("응답이 너무 오래 걸립니다. 잠시 후 다시 시도하세요.", { cause: err });
+        }
+        throw new Error("FastAPI 서버에 연결할 수 없습니다. 서버가 실행 중인지 확인하세요.", { cause: err });
+    }
+
     if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`API Error (${response.status}): ${errorText}`);
+        // FastAPI HTTPException은 {"detail": "..."} 형태로 온다
+        const body = await response.json().catch(() => ({}));
+        const detail = typeof body.detail === "string" ? body.detail : "";
+        throw new Error(detail || `서버 오류: ${response.status}`);
     }
     
     return response.json();
