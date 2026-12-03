@@ -35,10 +35,14 @@ EXPOSE 8000
 # [개선 2] 이후 실행되는 프로세스(Uvicorn)의 권한을 비루트 사용자로 전환
 USER appuser
 
+# 로그를 버퍼링 없이 바로 출력 (배포 실패 시 Render 로그에서 원인 확인용)
+ENV PYTHONUNBUFFERED=1
+
 # 7. 실행 명령
-# docker run 시 자동으로 실행되는 명령어
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Render는 PORT 환경변수로 포트를 지정한다. 없으면(로컬 docker run) 8000 사용.
+# exec로 uvicorn을 PID 1로 실행해 종료 신호를 바로 받게 한다.
+CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
 
 # [개선 3] /health 엔드포인트를 활용한 컨테이너 실시간 상태 감시(헬스체크) 설정
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8000/health || exit 1
+  CMD curl -f http://localhost:${PORT:-8000}/health || exit 1
