@@ -19,7 +19,7 @@
 | 데이터 | Pandas, SQLite, ChromaDB |
 | 프론트엔드 | React, Vite |
 | 실행 환경 | Docker |
-| 배포 | Render (Docker 기반) |
+| 배포 | Render (백엔드: Docker / 프론트엔드: Static Site) |
 
 ## 아키텍처
 
@@ -28,7 +28,7 @@ flowchart LR
  subgraph Client["클라이언트"]
    A["React UI<br/>(Vite Build)"]
  end
- subgraph Render["Render (Docker 배포)"]
+ subgraph Render["Render (백엔드 Docker 배포)"]
    B["FastAPI 백엔드"]
    C[("ChromaDB<br/>벡터 검색")]
    D[("SQLite<br/>구조화 데이터")]
@@ -41,7 +41,7 @@ flowchart LR
  B --> C
  C -->|"관련 공고 N개"| B
  B -->|"프롬프트 + 컨텍스트"| E
- E -->|"answer + confidence"| B
+ E -->|"answer"| B
  B -->|"JSON 응답"| A
 ```
 
@@ -168,7 +168,7 @@ API 응답 구조와 오류 처리는 pytest 자동 테스트로 검증하지만
   - UI 상태 처리(empty/loading/success/error/no-sources) 구현
 - [x] 5일차: Docker 배포 안정화 및 포트폴리오 완성
   - [x] 백엔드 Docker 배포 (Render)
-  - [x] 프론트엔드 Docker 배포 (Render) — 환경변수 기반 API 주소 연동 확인 중
+  - [x] 프론트엔드 배포 (Render Static Site) — 환경변수 기반 API 주소 연동
 
 ## 🔮 향후 개선
 
@@ -183,7 +183,7 @@ API 응답 구조와 오류 처리는 pytest 자동 테스트로 검증하지만
 
 ## Demo
 
-- Live Demo: https://careerfit-ai-frontend-wp67.onrender.com/
+- Live Demo: https://careerfit-ai-new-9a86.onrender.com/
 
 ## Developer
 

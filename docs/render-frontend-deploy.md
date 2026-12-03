@@ -1,6 +1,6 @@
-# 🚀 Render 클라우드 Docker 기반 프론트엔드 배포 가이드
+# 🚀 Render 프론트엔드 배포 가이드 (Static Site)
 
-본 문서는 React/Vite 기반 프론트엔드 애플리케이션을 로컬에서 실행하고, 클라우드 서비스인 Render에 Docker 기반으로 배포하는 전체 과정을 설명합니다.
+본 문서는 React/Vite 기반 프론트엔드 애플리케이션을 로컬에서 실행하고, 클라우드 서비스인 Render에 Static Site로 배포하는 전체 과정을 설명합니다.
 
 ---
 
@@ -33,33 +33,36 @@
 | 서비스 구분 | 환경변수명 | 권장 설정값 (예시) | 설명 |
 |---|---|---|---|
 | 프론트엔드 | `VITE_API_BASE_URL` | `https://careerfit-backend.onrender.com` | 프론트엔드가 호출하는 Render 백엔드 주소 |
-| 백엔드 | `FRONTEND_ORIGINS` | `http://localhost:5173,https://careerfit-web.onrender.com` | 브라우저 차단을 막기 위한 허용 도메인 목록 |
+| 백엔드 | `FRONTEND_ORIGINS` | `http://localhost:5173,https://careerfit-ai-new-9a86.onrender.com` | 브라우저 차단을 막기 위한 허용 도메인 목록 |
 | 백엔드 | `GEMINI_API_KEY` | `AIzaSyD...` | 구글 AI LLM 연동을 위한 전용 기밀 키 |
 
 ---
 
-## 3. Render 클라우드 Docker 배포 가이드
+## 3. Render Static Site 배포 가이드
+
+> 프론트엔드는 빌드된 HTML/JS만 서빙하면 되므로 **Static Site**로 배포한다.
+> Docker 웹 서비스와 달리 무료 플랜에서도 잠들지 않고(CDN 서빙), 빌드도 1~3분이면 끝난다.
+> (이전에는 Docker 웹 서비스로 배포했으나 첫 접속 지연 30초~1분, 배포 9분 이상 문제로 전환)
 
 ### [Step 1] GitHub 코드 푸시
-배포에 불필요하거나 기밀 데이터인 `.env`, `node_modules`, `dist` 등이 Git에 올라가지 않았는지 확인 후 `main` 브랜치에 푸시합니다.
+`.env`, `node_modules`, `dist` 등이 Git에 올라가지 않았는지 확인 후 `main` 브랜치에 푸시합니다.
 
-### [Step 2] Render Web Service 생성
-- Render 대시보드 접속 후 **New +** → **Web Service** 클릭
-- 대상 프로젝트의 Git Repository 연동
-- 서비스 빌드 설정:
-  - **Name**: `careerfit-frontend` (자유 설정)
-  - **Region**: 백엔드와 동일한 리전 권장 (예: Singapore, Oregon 등)
+### [Step 2] Render Static Site 생성
+- Render 대시보드 → **New +** → **Static Site**
+- 대상 Git Repository 연동 후 설정:
   - **Branch**: `main`
-  - **Runtime**: ✨ **Docker** (반드시 Docker 선택)
-  - **Dockerfile Path**: `frontend/Dockerfile` (최상위 루트 기준 경로 명시)
+  - **Root Directory**: `frontend`
+  - **Build Command**: `npm ci && npm run build`
+  - **Publish Directory**: `dist`
 
-### [Step 3] 환경변수(Environment Variables) 입력
-웹 서비스 설정 탭 내 **Environment** 메뉴에서 다음 키값을 추가합니다.
-- 키: `VITE_API_BASE_URL` / 값: `https://배포된-백엔드-주소.onrender.com`
+### [Step 3] 환경변수 입력
+**Environment** 메뉴에서 추가합니다. Vite는 빌드 시점에 값을 코드에 넣으므로, 값을 바꾸면 다시 배포해야 합니다.
+- 키: `VITE_API_BASE_URL` / 값: `https://careerfit-backend.onrender.com`
 
 ### [Step 4] 백엔드 CORS 갱신
-- 프론트엔드 배포가 완료되면 Render 주소(예: `https://careerfit-frontend.onrender.com`)가 발급됩니다.
-- 기존에 배포되어 있던 FastAPI 백엔드 서비스의 **Environment** 탭으로 이동하여 `FRONTEND_ORIGINS` 값 뒤에 쉼표(`,`)를 붙이고 새 프론트엔드 주소를 추가한 뒤 저장(재배포)합니다.
+- 배포가 끝나면 주소가 발급됩니다. (현재: `https://careerfit-ai-new-9a86.onrender.com`)
+- 백엔드 서비스의 **Environment** → `FRONTEND_ORIGINS`에 이 주소를 넣고 저장합니다. 여러 개면 쉼표(`,`)로 구분하고, 끝에 `/`를 붙이지 않습니다.
+- 저장하면 백엔드가 재배포되며, 배포가 끝나야 새 값이 적용됩니다.
 
 ---
 
@@ -97,7 +100,7 @@
 - **프론트엔드**: `frontend/` 폴더 진입 → `npm install` → `npm run dev`
 
 ## 5. Render 배포 방법
-- 프론트엔드 런타임을 **Docker**로 지정하고, 빌드 경로를 `frontend/Dockerfile`로 지정하여 웹 서비스를 생성 및 환경 변수를 연동합니다.
+- 프론트엔드는 **Static Site**(Root `frontend`, Build `npm ci && npm run build`, Publish `dist`)로 생성하고 `VITE_API_BASE_URL`을 연동합니다. `frontend/Dockerfile`은 로컬 Docker 실행용으로만 남아 있습니다.
 
 ## 6. 사용자가 직접 입력해야 하는 값
 - `GEMINI_API_KEY` (본인의 구글 AI 서비스 인증 키)
