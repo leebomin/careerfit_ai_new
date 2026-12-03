@@ -1,5 +1,7 @@
 # CareerFit AI
 
+[![Backend tests](https://github.com/leebomin/careerfit_ai_new/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/leebomin/careerfit_ai_new/actions/workflows/backend-tests.yml)
+
 > 취업·공모전 데이터 기반 맞춤형 AI 포트폴리오 코치
 
 ## 프로젝트 개요
@@ -90,12 +92,26 @@ docker build -t careerfit-ai ./backend
 docker run -p 8000:8000 --env-file backend/.env careerfit-ai
 ```
 
+### 4. 테스트
+
+```bash
+# 백엔드: API 응답 구조·오류 처리 테스트 (LLM·ChromaDB는 가짜 함수로 대체, API Key 불필요)
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+
+# 프론트엔드: ESLint
+cd frontend
+npm run lint
+```
+
+`main` 브랜치 push와 PR마다 GitHub Actions가 백엔드 테스트를 자동 실행합니다 (`.github/workflows/backend-tests.yml`).
+
 ## 주요 기능
 
 - **RAG 기반 역량 분석**: 사용자 입력(전공·스킬·희망 직무)과 실제 채용 공고 데이터를 벡터 검색으로 매칭하여 맞춤형 분석 답변 생성
 - **출처 표시**: 분석에 참고한 공고를 `sources`로 함께 반환하여 근거를 투명하게 노출
-- **신뢰도 표시**: 분석 결과의 신뢰도(`confidence`)를 색상으로 구분해 시각적으로 안내
-- **Mock Mode**: `MOCK_MODE=true` 환경변수로 Gemini API 호출 없이 목업 응답을 반환하는 폴백 모드 [실제 동작 확인 후 유지/삭제]
+- **Mock Mode**: `MOCK_MODE=true` 환경변수로 Gemini API 호출 없이 목업 응답을 반환하는 폴백 모드
 - **UI 상태 처리**: empty / loading / success / error / no-sources 5가지 상태를 모두 명시적으로 처리
 
 ## 데이터 파이프라인
@@ -120,6 +136,7 @@ careerfit-ai/
 │   ├── routers/
 │   ├── services/
 │   ├── data/
+│   ├── tests/        # pytest API 테스트
 │   └── Dockerfile
 ├── frontend/         # React UI
 │   ├── src/
@@ -129,7 +146,7 @@ careerfit-ai/
 
 ## 한계 및 향후 검증 계획
 
-현재까지는 기능 단위 수동 테스트로 동작을 확인했으며, 정량적인 응답 품질 평가는 진행하지 않았습니다.
+API 응답 구조와 오류 처리는 pytest 자동 테스트로 검증하지만, 정량적인 응답 품질 평가는 진행하지 않았습니다.
 
 - [ ] RAG 검색 품질 평가 (Ragas 등 지표 도입)
 - [ ] 매칭 정확도에 대한 정성 평가 (샘플 케이스 기준)
