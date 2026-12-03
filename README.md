@@ -31,13 +31,11 @@ flowchart LR
  subgraph Render["Render (백엔드 Docker 배포)"]
    B["FastAPI 백엔드"]
    C[("ChromaDB<br/>벡터 검색")]
-   D[("SQLite<br/>구조화 데이터")]
  end
  subgraph External["외부 AI API"]
    E["Gemini 2.5<br/>Flash-Lite"]
  end
  A -->|"POST /analyze"| B
- B --> D
  B --> C
  C -->|"관련 공고 N개"| B
  B -->|"프롬프트 + 컨텍스트"| E

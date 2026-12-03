@@ -68,3 +68,18 @@
 - [x] 최종 하네스 파일 업데이트 완료
 - [x] GitHub 최종 커밋 완료
 - [x] 팀 리플렉션 발표 준비 완료
+
+
+## 추가 개선 (2026-12-03)
+
+- [x] 저장소 정리: DS_Store·백업 파일 추적 해제, .gitignore 패턴 추가
+- [x] pytest API 테스트 추가 (/health, /jobs, /analyze 응답 스키마)
+- [x] GitHub Actions로 백엔드 테스트 자동 실행 (push·PR)
+- [x] /analyze 오류 처리: LLM 실패 시 502/503/504 응답, 내부 오류 메시지 비노출
+- [x] 프론트엔드 요청 90초 시간 제한, 오류 메시지 표시 개선
+- [x] /jobs 목업 데이터를 jobs.csv 실제 데이터로 교체
+- [x] 출처 카드 필수 스킬 표시 수정 (RAG metadata에 required_skills 추가)
+- [x] ResultCard: 데이터 없을 때 스킬 영역 숨김 (잘못된 안내 문구 제거)
+- [x] 프론트엔드 배포를 Render Static Site로 이전
+- [x] 백엔드 Dockerfile: Render PORT 바인딩, 로그 버퍼링 해제
+- [x] README·배포 가이드 문서 최신화
