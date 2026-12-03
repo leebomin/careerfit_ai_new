@@ -38,3 +38,8 @@ docs/RETROSPECTIVE.md
 # Claude Code 로컬 설정 (GitHub 업로드 제외)
 CLAUDE.md
 .claude/
+
+# macOS 메타파일 / 백업 파일
+.DS_Store
+DS_Store
+*.backup.*
