@@ -34,3 +34,7 @@ desktop.ini
 
 # 개인 회고록
 docs/RETROSPECTIVE.md
+
+# Claude Code 로컬 설정 (GitHub 업로드 제외)
+CLAUDE.md
+.claude/
