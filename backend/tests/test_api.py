@@ -28,7 +28,15 @@ def test_health():
 
 def test_jobs_list():
     body = client.get("/jobs").json()
-    assert body["count"] == len(body["jobs"]) > 0
+    assert body["count"] == len(body["jobs"]) == 21  # data/jobs.csv 행 수
+    job = body["jobs"][0]
+    assert isinstance(job["id"], int)
+    assert isinstance(job["required_skills"], list)
+    assert all(isinstance(j["preferred_skills"], list) for j in body["jobs"])
+
+
+def test_job_by_id():
+    assert client.get("/jobs/21").json()["id"] == 21
 
 
 def test_job_not_found():
