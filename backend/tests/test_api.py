@@ -81,6 +81,14 @@ def test_analyze_missing_field():
     assert client.post("/analyze", json={"major": "통계학"}).status_code == 422
 
 
+def test_rag_documents_have_required_skills():
+    # 출처 카드 '필수 스킬'은 RAG metadata의 required_skills에서 온다
+    import json
+    from services.rag_service import RAG_JSON
+    docs = json.load(open(RAG_JSON, encoding="utf-8"))
+    assert all("required_skills" in d["metadata"] for d in docs)
+
+
 def test_build_sources_defaults():
     assert build_sources([{}]) == [
         {"company": "", "title": "", "required_skills": "", "job_type": "", "distance": 0}

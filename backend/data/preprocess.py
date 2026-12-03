@@ -360,6 +360,7 @@ def convert_to_rag_documents(df: pd.DataFrame) -> list:
             "id": str(row.get("id", "")),
             "company": company,
             "title": str(row.get("title", "")),
+            "required_skills": str(row.get("required_skills", "")),  # 출처 카드 '필수 스킬' 표시용
             "job_type": str(row.get("job_type", "")),
             "deadline": deadline,
             "source": "jobs.csv",
