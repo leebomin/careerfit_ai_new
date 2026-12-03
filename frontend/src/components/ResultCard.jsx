@@ -1,4 +1,6 @@
-function ResultCard({ answer, matchedSkills = [], missingSkills = [], recommendedProjects = [], confidence }) {
+// matchedSkills / missingSkills가 undefined면(백엔드 응답에 없음) 스킬 영역을 숨긴다.
+// 빈 배열 기본값을 쓰면 "필요한 역량을 모두 갖추었습니다!"가 항상 잘못 표시된다.
+function ResultCard({ answer, matchedSkills, missingSkills, recommendedProjects = [], confidence }) {
   return (
     <div className="bg-white rounded-xl shadow-sm border-l-4 border-emerald-500 p-6">
       <h2 className="text-lg font-semibold text-slate-700 mb-3">📊 AI 분석 결과</h2>
@@ -22,6 +24,7 @@ function ResultCard({ answer, matchedSkills = [], missingSkills = [], recommende
         </div>
       )}
 
+      {matchedSkills && missingSkills && (
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* 매칭된 핵심 역량 */}
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
@@ -55,6 +58,7 @@ function ResultCard({ answer, matchedSkills = [], missingSkills = [], recommende
           )}
         </div>
       </div>
+      )}
 
       {/* 역량 강화를 위한 추천 프로젝트 */}
       {recommendedProjects.length > 0 && (
